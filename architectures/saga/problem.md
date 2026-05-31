@@ -1,13 +1,13 @@
-# Problem: E-Commerce Order Placement — Partial Failure & No Compensation
+# Problem: E-Commerce Order Placement - Partial Failure & No Compensation
 
 ###### (👀 don't cheat if you want to learn), take your time to think.
 
 You are on the **orders team** at an e-commerce platform. Placing an order involves three steps that
 must all succeed together — or all be undone:
 
-1. **Create the order** — persisted to `orders` DB with status `PENDING`.
-2. **Reserve stock** — `InventoryService` holds the requested units so they cannot be sold to another customer.
-3. **Charge the customer** — `PaymentService` processes the card and returns a charge ID.
+1. **Create the order**: persisted to `orders` DB with status `PENDING`.
+2. **Reserve stock**: `InventoryService` holds the requested units so they cannot be sold to another customer.
+3. **Charge the customer**: `PaymentService` processes the card and returns a charge ID.
 
 If every step succeeds, the order moves to `CONFIRMED`. The customer gets a confirmation and the warehouse
 starts picking.
@@ -26,7 +26,7 @@ With **3 000 orders per day**, engineering is seeing a growing set of production
   reserved even though no order will ever use them. After 48 hours the warehouse team notices the mismatch and
   runs a manual SQL script. This happens every day.
 
-- **Double charges after client retry (weekly):** When `PaymentService` is slow (>5 s), the API gateway
+- **Double charges after client retry (weekly):** When `PaymentService` is slow (> 5 s), the API gateway
   times out and retries the `POST /api/orders` request. `OrderService` receives two identical requests and
   creates two orders, reserves stock twice, and charges the customer's card twice. There is no idempotency key
   anywhere in the flow.
@@ -40,7 +40,7 @@ With **3 000 orders per day**, engineering is seeing a growing set of production
 - **Order stuck in PENDING forever:** The JVM process is OOM-killed after `reserveStock()` succeeds and
   `chargeCard()` is in-flight. The charge may or may not have gone through on the payment provider's side.
   The order is in the DB with status `PENDING`. No retry logic exists. It stays `PENDING` until
-  a support agent manually investigates — typically after the customer calls to complain.
+  a support agent manually investigates  typically after the customer calls to complain.
 
 - **No visibility into which step failed:** When support receives a complaint ("I was charged but my order
   never confirmed"), engineering must query three separate databases across two services and correlate logs
@@ -72,7 +72,7 @@ Design and implement a SAGA that:
 3. Persists SAGA state so that a JVM crash mid-flow does not lose progress.
 4. Retries failed steps and compensations automatically — no silent swallowing.
 5. Exposes a `GET /api/orders/{id}/saga` endpoint showing the current SAGA state for any order.
-6. Handles duplicate `POST /api/orders` requests — a retry must not create a second order or a second charge.
+6. Handles duplicate `POST /api/orders` requests, a retry must not create a second order or a second charge.
 
 Study `before/` to understand the failure modes, then `after/` to see each design decision that resolves them.
 Map every problem in `before/README.md` to the exact file and line in `after/` that fixes it.
