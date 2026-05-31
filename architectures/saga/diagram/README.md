@@ -1,10 +1,10 @@
-# Diagrams — SAGA Pattern (Orchestration)
+# Diagrams - SAGA Pattern (Orchestration)
 
 **Note:** All diagrams use **Mermaid** so they render in GitHub and common editors.
 
 ---
 
-## 1. Happy path — full SAGA lifecycle
+## 1. Happy path - full SAGA lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -44,7 +44,7 @@ sequenceDiagram
 
 ---
 
-## 2. Compensation path — payment failure triggers stock release
+## 2. Compensation path - payment failure triggers stock release
 
 ```mermaid
 sequenceDiagram
@@ -104,7 +104,7 @@ stateDiagram-v2
 
 **The "...ING" states (RESERVING_STOCK, CHARGING_PAYMENT, RELEASING_STOCK) are the recovery anchors.**
 If the JVM is killed while in any of these states, `SagaRecoveryJob` re-sends the appropriate command
-on restart. Participants are idempotent — re-delivery is always safe.
+on restart. Participants are idempotent, re-delivery is always safe.
 
 ---
 
@@ -136,7 +136,7 @@ sequenceDiagram
 
 ---
 
-## 5. Idempotency — duplicate command delivery
+## 5. Idempotency - duplicate command delivery
 
 ```mermaid
 sequenceDiagram
@@ -150,12 +150,12 @@ sequenceDiagram
     IS->>DB: INSERT stock_reservations + INSERT processed_commands
     IS->>B: SagaReply(STOCK_RESERVED)
 
-    Note over B,IS: Orchestrator crashes — broker re-delivers
+    Note over B,IS: Orchestrator crashes - broker re-delivers
 
     B->>IS: ReserveStockCommand (duplicate)
     IS->>DB: existsBySagaIdAndCommandType(sagaId, RESERVE_STOCK) → true ✅
     IS->>B: SagaReply(STOCK_RESERVED)  ← reply sent, no second reservation
-    Note over IS: Business action skipped — idempotency guard fired
+    Note over IS: Business action skipped - idempotency guard fired
 ```
 
 ---

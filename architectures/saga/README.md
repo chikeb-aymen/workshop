@@ -9,7 +9,7 @@ its own database, without using a distributed transaction. The mechanism: decomp
 into a sequence of **local transactions**, each committed independently by its owning service. For
 every local transaction, define a **compensating transaction** that logically undoes it. If any step
 fails, the saga executes the compensating transactions in reverse order, restoring the system to a
-consistent state. The saga guarantees that the system is always eventually consistent — either all
+consistent state. The saga guarantees that the system is always eventually consistent **either** all
 steps complete, or all completed steps are compensated.
 
 ---
